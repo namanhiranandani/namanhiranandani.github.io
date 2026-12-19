@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Naman Hiranandani | Portfolio</title>
+<style>
+:root{color-scheme:light dark;--bg:#f3f5f8;--card:#fff;--fg:#172438;--muted:#526277;--accent:#2458bb;--line:#dce3ec;--code:#edf1f7}
+@media(prefers-color-scheme:dark){:root{--bg:#101722;--card:#192331;--fg:#eaf0fa;--muted:#aab8cb;--accent:#91b4ff;--line:#303e50;--code:#111a27}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 system-ui,Segoe UI,Arial,sans-serif}
+main,nav{max-width:1000px;margin:auto;padding:0 24px}nav{display:flex;gap:20px;flex-wrap:wrap;align-items:center;padding-top:18px;padding-bottom:18px}
+a{color:var(--accent)}nav a{text-decoration:none;font-weight:600}a:hover{text-decoration:underline}
+header{padding:48px 0 32px}.eyebrow{color:var(--accent);font-size:.8rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+h1{font-size:clamp(2.4rem,7vw,4.6rem);line-height:1.08;letter-spacing:-.045em;margin:12px 0 18px}
+h2{font-size:1.8rem;letter-spacing:-.025em;margin:36px 0 12px}h3{font-size:1.3rem;margin:0 0 8px}h4{margin:20px 0 6px}
+p{margin:8px 0 14px}.lead{font-size:1.15rem;max-width:740px;color:var(--muted)}.muted,.sub{color:var(--muted)}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.metric{border:1px solid var(--line);border-radius:12px;padding:15px;background:var(--card)}
+.metric strong{display:block;font-size:1.65rem;color:var(--accent)}.tags{display:flex;flex-wrap:wrap;gap:8px}.tag{border:1px solid var(--line);border-radius:20px;padding:4px 12px;color:var(--muted)}
+pre{background:var(--code);padding:14px;border-radius:10px;overflow:auto;font-size:.86rem;line-height:1.5}code{font-family:Consolas,ui-monospace,monospace}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--muted)}
+footer{padding:32px 0;color:var(--muted)}:target{scroll-margin-top:18px}
+</style></head><body>
+<nav aria-label="Portfolio navigation"><a href="#home">Naman Hiranandani</a><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#education">Education</a><a href="#contact">Contact</a></nav>
+<main id="home">
+<header><div class="eyebrow">Personal portfolio</div><h1>Naman Hiranandani</h1>
+<p class="lead">MSc Management student at the University of Bristol, with practical experience in retail operations and a portfolio of data analysis projects.</p>
+<p class="muted">Bristol, United Kingdom · Graduate opportunities from September 2027</p>
+<div class="tags"><span class="tag">Excel</span><span class="tag">Power BI</span><span class="tag">SQL</span><span class="tag">Python</span><span class="tag">HTML &amp; CSS</span></div></header>
+<div class="grid"><div class="metric"><strong>720</strong>Synthetic orders</div><div class="metric"><strong>£269,213</strong>Sample sales</div><div class="metric"><strong>3</strong>Fictional stores</div></div>
+<h2 id="projects">Data projects</h2>
+<p class="muted">Practice analysis of a fictional electronics retailer across Bristol, Bath and Cardiff in 2025. The projects used AI-assisted tools to practise and demonstrate techniques.</p>
+<section id="sql"><h3>SQL</h3><p class="sub">Joins, aggregation, window functions and a CTE, run on a SQLite database of two tables (<code>products</code>, <code>orders</code>). The results below are the real query output.</p><h3>Top 3 months by revenue</h3><pre><code>SELECT strftime(&#x27;%Y-%m&#x27;, o.order_date) AS month,
+       ROUND(SUM(o.qty * p.price), 0) AS revenue
+FROM orders o
+JOIN products p ON p.product_id = o.product_id
+GROUP BY month
+ORDER BY revenue DESC
+LIMIT 3;</code></pre><div class="scroll"><table><tr><th>month</th><th>revenue</th></tr><tr><td>2025-01</td><td>32,295</td></tr><tr><td>2025-03</td><td>27,217</td></tr><tr><td>2025-10</td><td>25,977</td></tr></table></div><h3>Top 5 products and share of total revenue (window function)</h3><pre><code>SELECT p.name,
+       SUM(o.qty) AS units,
+       ROUND(SUM(o.qty * p.price), 0) AS revenue,
+       ROUND(100.0 * SUM(o.qty * p.price)
+             / SUM(SUM(o.qty * p.price)) OVER (), 1) AS pct_of_total
+FROM orders o
+JOIN products p USING (product_id)
+GROUP BY p.name
+ORDER BY revenue DESC
+LIMIT 5;</code></pre><div class="scroll"><table><tr><th>name</th><th>units</th><th>revenue</th><th>pct_of_total</th></tr><tr><td>Laptop</td><td>148</td><td>96,052</td><td>35.7</td></tr><tr><td>Smartphone</td><td>131</td><td>65,369</td><td>24.3</td></tr><tr><td>Tablet</td><td>112</td><td>36,848</td><td>13.7</td></tr><tr><td>Smart Watch</td><td>130</td><td>25,870</td><td>9.6</td></tr><tr><td>Headphones</td><td>226</td><td>20,114</td><td>7.5</td></tr></table></div><h3>Best two categories in each store (CTE + RANK)</h3><pre><code>WITH s AS (
+  SELECT o.store, p.category,
+         ROUND(SUM(o.qty * p.price), 0) AS revenue
+  FROM orders o JOIN products p USING (product_id)
+  GROUP BY o.store, p.category
+)
+SELECT * FROM (
+  SELECT store, category, revenue,
+         RANK() OVER (PARTITION BY store ORDER BY revenue DESC) AS rank_in_store
+  FROM s
+)
+WHERE rank_in_store &lt;= 2
+ORDER BY store, rank_in_store;</code></pre><div class="scroll"><table><tr><th>store</th><th>category</th><th>revenue</th><th>rank_in_store</th></tr><tr><td>Bath</td><td>Computing</td><td>37,822</td><td>1</td></tr><tr><td>Bath</td><td>Mobile</td><td>23,032</td><td>2</td></tr><tr><td>Bristol</td><td>Computing</td><td>44,267</td><td>1</td></tr><tr><td>Bristol</td><td>Mobile</td><td>27,992</td><td>2</td></tr><tr><td>Cardiff</td><td>Computing</td><td>50,811</td><td>1</td></tr><tr><td>Cardiff</td><td>Mobile</td><td>18,725</td><td>2</td></tr></table></div></section>
+
+<section id="python"><h3>Python</h3><p class="sub">A short pandas analysis of the same sales data: monthly revenue, month-on-month growth and average order value.</p><pre><code>import pandas as pd
+
+df = pd.read_csv(&quot;sales.csv&quot;, parse_dates=[&quot;order_date&quot;])
+df[&quot;revenue&quot;] = df[&quot;qty&quot;] * df[&quot;price&quot;]
+
+monthly = df.groupby(df[&quot;order_date&quot;].dt.to_period(&quot;M&quot;))[&quot;revenue&quot;].sum()
+growth = monthly.pct_change().mul(100).round(1)
+
+print(&quot;Best month:&quot;, monthly.idxmax(), round(monthly.max()))
+print(&quot;Average order value:&quot;, round(df[&quot;revenue&quot;].mean(), 2))
+print(&quot;Biggest month-on-month rise:&quot;, growth.idxmax(), growth.max(), &quot;%&quot;)</code></pre><h3>Output</h3><pre><code>Best month: 2025-01 32295
+Average order value: 373.91
+Biggest month-on-month rise: 2025-06 64.2 %</code></pre><h3>Monthly revenue, 2025</h3><svg viewBox="0 0 640 200" role="img" aria-label="Monthly revenue bar chart, 2025" style="width:100%;height:auto"><rect x="20" y="20" width="36" height="150" rx="3" fill="var(--accent)"/><text x="38" y="188" text-anchor="middle" font-size="11" fill="var(--muted)">Jan</text><rect x="70" y="75" width="36" height="95" rx="3" fill="var(--accent)"/><text x="88" y="188" text-anchor="middle" font-size="11" fill="var(--muted)">Feb</text><rect x="120" y="44" width="36" height="126" rx="3" fill="var(--accent)"/><text x="138" y="188" text-anchor="middle" font-size="11" fill="var(--muted)">Mar</text><rect x="170" y="51" width="36" height="119" rx="3" fill="var(--accent)"/><text x="188" y="188" text-anchor="middle" font-size="11" fill="var(--muted)">Apr</text><rect x="220" y="114" width="36" height="56" rx="3" fill="var(--accent)"/><text x="238" y="188" text-anchor="middle" font-size="11" fill="var(--muted)">May</text><rect x="270" y="78" width="36" height="92" rx="3" fill="var(--accent)"/><text x="288" y="188" text-anchor="middle" font-size="11" fill="var(--muted)">Jun</text><rect x="320" y="78" width="36" height="92" rx="3" fill="var(--accent)"/><text x="338" y="188" text-anchor="middle" font-size="11" fill="var(--muted)">Jul</text><rect x="370" y="66" width="36" height="104" rx="3" fill="var(--accent)"/><text x="388" y="188" text-anchor="middle" font-size="11" fill="var(--muted)">Aug</text><rect x="420" y="63" width="36" height="107" rx="3" fill="var(--accent)"/><text x="438" y="188" text-anchor="middle" font-size="11" fill="var(--muted)">Sep</text><rect x="470" y="50" width="36" height="120" rx="3" fill="var(--accent)"/><text x="488" y="188" text-anchor="middle" font-size="11" fill="var(--muted)">Oct</text><rect x="520" y="78" width="36" height="92" rx="3" fill="var(--accent)"/><text x="538" y="188" text-anchor="middle" font-size="11" fill="var(--muted)">Nov</text><rect x="570" y="76" width="36" height="94" rx="3" fill="var(--accent)"/><text x="588" y="188" text-anchor="middle" font-size="11" fill="var(--muted)">Dec</text></svg></section>
+
+<section id="excel"><h3>Excel</h3><p class="sub">A workbook with a Data sheet (720 orders, with a revenue formula <code>=F2*G2</code> on every row) and a Summary sheet using <code>SUMIFS</code> to total revenue by category and by store, plus a chart. The summary illustrates the workbook layout.</p><pre><code>=SUMIFS(Data!$H$2:$H$721, Data!$D$2:$D$721, A2)</code></pre><div class="scroll"><table><tr><th>Category</th><th>Revenue (£)</th><th>Share</th></tr><tr><td>Computing</td><td>132,900</td><td>49.4%</td></tr><tr><td>Audio</td><td>31,678</td><td>11.8%</td></tr><tr><td>Mobile</td><td>69,749</td><td>25.9%</td></tr><tr><td>Wearables</td><td>34,886</td><td>13.0%</td></tr></table></div></section>
+<h2 id="experience">Work experience</h2>
+<section><h3>Indeed Flex</h3><p class="muted">Flexible Hospitality &amp; Retail Associate · Bristol · October 2026–Present</p><p>Supported stock handling, hospitality service and room preparation across retail and hospitality assignments, following safety and service standards.</p></section>
+<section><h3>Vardhan Electronics</h3><p class="muted">Showroom Sales Manager &amp; Customer Support Associate · Mumbai · May–August 2026</p><p>Advised customers on products, resolved queries and supported showroom operations and displays.</p></section>
+<section><h3>Vaxin Point</h3><p class="muted">Pharmacist Assistant (Volunteer) · Mumbai · April–August 2021</p><p>Reconciled inventory records, assisted with stock monitoring and reporting, and prepared medicine orders for dispatch.</p></section>
+<h2 id="education">Education</h2>
+<section><h3>University of Bristol</h3><p>MSc Management · 2026–Present</p><p class="muted">Expected September 2027</p></section>
+<section><h3>University of Mumbai</h3><p>Bachelor of Commerce · 2023–2026</p><p class="muted">SGPI 7.73 / 10</p></section>
+<h2>Additional skills</h2>
+<section><p>Power BI, Word and PowerPoint. AI-assisted Python and HTML development and debugging.</p><p>Languages include English, Hindi, Marathi, Urdu and Sindhi.</p></section>
+<h2 id="contact">Contact</h2>
+<section><p><a href="https://www.linkedin.com/in/naman-hiranandani-84148243b/">LinkedIn profile</a></p></section>
+<footer>© Naman Hiranandani · Portfolio</footer>
+</main></body></html>
