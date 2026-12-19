@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Naman Hiranandani – Data Skills Portfolio</title>
+<meta name="claude:search" content="A personal portfolio page of sample data projects: SQL queries, a Python analysis, an Excel workbook and this hand-coded HTML page. All projects use a synthetic electronics retail dataset. Looks like a clean developer or analyst portfolio, a CV supplement.">
+<style>
+:root{--bg:#f7f8fa;--fg:#1c2230;--muted:#5d667a;--card:#fff;--accent:#2b5fd9;--border:#dde1ea;--code:#eef1f7}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151c;--fg:#e8ebf2;--muted:#9aa3b5;--card:#1b2030;--accent:#6e9bff;--border:#2c3347;--code:#10131a}}
+:root[data-theme="dark"]{--bg:#12151c;--fg:#e8ebf2;--muted:#9aa3b5;--card:#1b2030;--accent:#6e9bff;--border:#2c3347;--code:#10131a}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 18px 56px}
+h1{font-size:1.9rem;margin:0 0 4px}h2{font-size:1.3rem;margin:0 0 6px}h3{font-size:1rem;margin:20px 0 6px}
+.sub{color:var(--muted);margin:0 0 18px}
+section{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:18px 0}
+.note{border-left:4px solid var(--accent);padding:8px 12px;background:var(--card);border-radius:6px;color:var(--muted)}
+pre{background:var(--code);border-radius:8px;padding:12px;overflow-x:auto;margin:6px 0;font-size:.85rem;line-height:1.5}
+code{font-family:ui-monospace,Menlo,Consolas,monospace}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--border);white-space:nowrap}th{color:var(--muted);font-weight:600}
+a{color:var(--accent)}
+</style></head><body><main>
+<h1>Naman Hiranandani</h1>
+<p class="sub">MSc Management, University of Bristol · Data skills portfolio</p>
+<p class="note">Sample projects that demonstrate the technical skills on my CV. The data is synthetic: a fictional electronics retailer with three stores (Bristol, Bath, Cardiff) and 720 orders in 2025, total sales of £269,213. The projects were built with AI-assisted tools (Claude) to practise and show technique, not for a real employer.</p>
+
+<section><h2>SQL</h2><p class="sub">Joins, aggregation, window functions and a CTE, run on a SQLite database of two tables (<code>products</code>, <code>orders</code>). The results below are the real query output.</p><h3>Top 3 months by revenue</h3><pre><code>SELECT strftime(&#x27;%Y-%m&#x27;, o.order_date) AS month,
+       ROUND(SUM(o.qty * p.price), 0) AS revenue
+FROM orders o
+JOIN products p ON p.product_id = o.product_id
+GROUP BY month
+ORDER BY revenue DESC
+LIMIT 3;</code></pre><div class="scroll"><table><tr><th>month</th><th>revenue</th></tr><tr><td>2025-01</td><td>32,295</td></tr><tr><td>2025-03</td><td>27,217</td></tr><tr><td>2025-10</td><td>25,977</td></tr></table></div><h3>Top 5 products and share of total revenue (window function)</h3><pre><code>SELECT p.name,
+       SUM(o.qty) AS units,
+       ROUND(SUM(o.qty * p.price), 0) AS revenue,
+       ROUND(100.0 * SUM(o.qty * p.price)
+             / SUM(SUM(o.qty * p.price)) OVER (), 1) AS pct_of_total
+FROM orders o
+JOIN products p USING (product_id)
+GROUP BY p.name
+ORDER BY revenue DESC
+LIMIT 5;</code></pre><div class="scroll"><table><tr><th>name</th><th>units</th><th>revenue</th><th>pct_of_total</th></tr><tr><td>Laptop</td><td>148</td><td>96,052</td><td>35.7</td></tr><tr><td>Smartphone</td><td>131</td><td>65,369</td><td>24.3</td></tr><tr><td>Tablet</td><td>112</td><td>36,848</td><td>13.7</td></tr><tr><td>Smart Watch</td><td>130</td><td>25,870</td><td>9.6</td></tr><tr><td>Headphones</td><td>226</td><td>20,114</td><td>7.5</td></tr></table></div><h3>Best two categories in each store (CTE + RANK)</h3><pre><code>WITH s AS (
+  SELECT o.store, p.category,
+         ROUND(SUM(o.qty * p.price), 0) AS revenue
+  FROM orders o JOIN products p USING (product_id)
+  GROUP BY o.store, p.category
+)
+SELECT * FROM (
+  SELECT store, category, revenue,
+         RANK() OVER (PARTITION BY store ORDER BY revenue DESC) AS rank_in_store
+  FROM s
+)
+WHERE rank_in_store &lt;= 2
+ORDER BY store, rank_in_store;</code></pre><div class="scroll"><table><tr><th>store</th><th>category</th><th>revenue</th><th>rank_in_store</th></tr><tr><td>Bath</td><td>Computing</td><td>37,822</td><td>1</td></tr><tr><td>Bath</td><td>Mobile</td><td>23,032</td><td>2</td></tr><tr><td>Bristol</td><td>Computing</td><td>44,267</td><td>1</td></tr><tr><td>Bristol</td><td>Mobile</td><td>27,992</td><td>2</td></tr><tr><td>Cardiff</td><td>Computing</td><td>50,811</td><td>1</td></tr><tr><td>Cardiff</td><td>Mobile</td><td>18,725</td><td>2</td></tr></table></div></section>
+
+<section><h2>Python</h2><p class="sub">A short pandas analysis of the same sales data: monthly revenue, month-on-month growth and average order value.</p><pre><code>import pandas as pd
+
+df = pd.read_csv(&quot;sales.csv&quot;, parse_dates=[&quot;order_date&quot;])
+df[&quot;revenue&quot;] = df[&quot;qty&quot;] * df[&quot;price&quot;]
+
+monthly = df.groupby(df[&quot;order_date&quot;].dt.to_period(&quot;M&quot;))[&quot;revenue&quot;].sum()
+growth = monthly.pct_change().mul(100).round(1)
+
+print(&quot;Best month:&quot;, monthly.idxmax(), round(monthly.max()))
+print(&quot;Average order value:&quot;, round(df[&quot;revenue&quot;].mean(), 2))
+print(&quot;Biggest month-on-month rise:&quot;, growth.idxmax(), growth.max(), &quot;%&quot;)</code></pre><h3>Output</h3><pre><code>Best month: 2025-01 32295
+Average order value: 373.91
+Biggest month-on-month rise: 2025-06 64.2 %</code></pre><h3>Monthly revenue, 2025</h3><svg viewBox="0 0 640 200" role="img" aria-label="Monthly revenue bar chart, 2025" style="width:100%;height:auto"><rect x="20" y="20" width="36" height="150" rx="3" fill="var(--accent)"/><text x="38" y="188" text-anchor="middle" font-size="11" fill="var(--muted)">Jan</text><rect x="70" y="75" width="36" height="95" rx="3" fill="var(--accent)"/><text x="88" y="188" text-anchor="middle" font-size="11" fill="var(--muted)">Feb</text><rect x="120" y="44" width="36" height="126" rx="3" fill="var(--accent)"/><text x="138" y="188" text-anchor="middle" font-size="11" fill="var(--muted)">Mar</text><rect x="170" y="51" width="36" height="119" rx="3" fill="var(--accent)"/><text x="188" y="188" text-anchor="middle" font-size="11" fill="var(--muted)">Apr</text><rect x="220" y="114" width="36" height="56" rx="3" fill="var(--accent)"/><text x="238" y="188" text-anchor="middle" font-size="11" fill="var(--muted)">May</text><rect x="270" y="78" width="36" height="92" rx="3" fill="var(--accent)"/><text x="288" y="188" text-anchor="middle" font-size="11" fill="var(--muted)">Jun</text><rect x="320" y="78" width="36" height="92" rx="3" fill="var(--accent)"/><text x="338" y="188" text-anchor="middle" font-size="11" fill="var(--muted)">Jul</text><rect x="370" y="66" width="36" height="104" rx="3" fill="var(--accent)"/><text x="388" y="188" text-anchor="middle" font-size="11" fill="var(--muted)">Aug</text><rect x="420" y="63" width="36" height="107" rx="3" fill="var(--accent)"/><text x="438" y="188" text-anchor="middle" font-size="11" fill="var(--muted)">Sep</text><rect x="470" y="50" width="36" height="120" rx="3" fill="var(--accent)"/><text x="488" y="188" text-anchor="middle" font-size="11" fill="var(--muted)">Oct</text><rect x="520" y="78" width="36" height="92" rx="3" fill="var(--accent)"/><text x="538" y="188" text-anchor="middle" font-size="11" fill="var(--muted)">Nov</text><rect x="570" y="76" width="36" height="94" rx="3" fill="var(--accent)"/><text x="588" y="188" text-anchor="middle" font-size="11" fill="var(--muted)">Dec</text></svg></section>
+
+<section><h2>Excel</h2><p class="sub">A workbook with a Data sheet (720 orders, with a revenue formula <code>=F2*G2</code> on every row) and a Summary sheet using <code>SUMIFS</code> to total revenue by category and by store, plus a chart. Available on request.</p><pre><code>=SUMIFS(Data!$H$2:$H$721, Data!$D$2:$D$721, A2)</code></pre><div class="scroll"><table><tr><th>Category</th><th>Revenue (£)</th><th>Share</th></tr><tr><td>Computing</td><td>132,900</td><td>49.4%</td></tr><tr><td>Audio</td><td>31,678</td><td>11.8%</td></tr><tr><td>Mobile</td><td>69,749</td><td>25.9%</td></tr><tr><td>Wearables</td><td>34,886</td><td>13.0%</td></tr></table></div></section>
+
+<section><h2>HTML and CSS</h2><p class="sub">This page is hand-written HTML and CSS with no frameworks. It is responsive, supports light and dark mode, and the chart above is inline SVG.</p></section>
+
+<p class="sub">Contact: <a href="mailto:Namanhiranandani2005@gmail.com">Namanhiranandani2005@gmail.com</a></p>
+</main></body></html>
